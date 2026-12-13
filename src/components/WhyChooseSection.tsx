@@ -47,12 +47,13 @@ export function WhyChooseSection() {
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.25), ease: [0.16, 1, 0.3, 1] }}
-                className="bg-[#F8F8F2] border border-[#064B36]/12 rounded-2xl p-7 flex flex-col justify-between"
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.25), ease: [0.16, 1, 0.3, 1] }}
+                className="group bg-[#F8F8F2] border border-[#064B36]/12 rounded-2xl p-7 flex flex-col justify-between hover:border-[#075B40]/35 transition-colors"
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <span className="w-11 h-11 rounded-lg bg-[#075B40]/12 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-lg bg-[#075B40]/12 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                       <Icon className="w-5 h-5 text-[#075B40]" aria-hidden="true" />
                     </span>
                     <span className="font-display text-lg font-semibold text-[#075B40]/55 tabular-nums">

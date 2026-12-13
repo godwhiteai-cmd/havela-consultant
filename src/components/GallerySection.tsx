@@ -1,4 +1,5 @@
 import { ArrowRight, Building2, Maximize2 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { GALLERY_ITEMS, type GalleryItem } from '../data/propertyData';
 import { LightboxModal, type LightboxSlide } from './LightboxModal';
@@ -75,9 +76,13 @@ export function GallerySection({ onEnquireClick }: GallerySectionProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {visibleItems.map((item, idx) => (
-            <button
+            <motion.button
               key={item.id}
               type="button"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.2), ease: [0.16, 1, 0.3, 1] }}
               onClick={() => setLightboxIndex(idx)}
               className="group text-left bg-white border border-[#064B36]/10 rounded-2xl overflow-hidden transition-colors hover:border-[#075B40]/40 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#075B40]"
             >
@@ -109,7 +114,7 @@ export function GallerySection({ onEnquireClick }: GallerySectionProps) {
                 <h3 className="font-display text-lg font-semibold text-[#064B36] mb-1">{item.title}</h3>
                 <p className="text-xs text-[#202820]/75 leading-relaxed">{item.caption}</p>
               </div>
-            </button>
+            </motion.button>
           ))}
         </div>
 
@@ -123,14 +128,17 @@ export function GallerySection({ onEnquireClick }: GallerySectionProps) {
                 Request property details or schedule a private consultation with Havila Consultant.
               </p>
             </div>
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
               onClick={onEnquireClick}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#F4B900] hover:bg-[#DDA700] text-[#064B36] text-xs font-bold tracking-wider uppercase transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
+              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#F4B900] hover:bg-[#DDA700] text-[#064B36] text-xs font-bold tracking-wider uppercase transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
             >
               <span>ENQUIRE ABOUT THIS PROPERTY</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </motion.button>
           </div>
         ) : null}
       </div>

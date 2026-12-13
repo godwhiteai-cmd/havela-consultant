@@ -55,11 +55,12 @@ export function AmenitiesSection({ onExploreProperty, onEnquireClick }: Amenitie
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: Math.min(index * 0.04, 0.3), ease: [0.16, 1, 0.3, 1] }}
-                className="bg-white border border-[#064B36]/10 rounded-xl p-6 flex flex-col justify-between hover:border-[#075B40]/35 transition-colors"
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.35, delay: Math.min(index * 0.04, 0.25), ease: [0.16, 1, 0.3, 1] }}
+                className="group bg-white border border-[#064B36]/10 rounded-xl p-6 flex flex-col justify-between hover:border-[#075B40]/35 transition-colors"
               >
                 <div>
-                  <div className="w-11 h-11 rounded-lg bg-[#064B36] flex items-center justify-center mb-5">
+                  <div className="w-11 h-11 rounded-lg bg-[#064B36] flex items-center justify-center mb-5 transition-transform duration-200 group-hover:scale-105">
                     <Icon className="w-5 h-5 text-[#F4B900]" aria-hidden="true" />
                   </div>
                   <h3 className="text-base font-semibold text-[#064B36] leading-snug mb-2">

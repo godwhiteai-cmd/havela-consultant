@@ -10,6 +10,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   BRAND,
@@ -334,7 +335,13 @@ export function ContactSection({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Direct Contact Details */}
-          <div className="lg:col-span-5 space-y-8">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 space-y-8"
+          >
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#075B40] mb-3">
                 Contact Havila Consultant
@@ -430,10 +437,17 @@ export function ContactSection({
                 </a>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Column: Validated Firestore Contact Form */}
-          <div id="enquiry-form" className="lg:col-span-7 scroll-mt-24">
+          <motion.div
+            id="enquiry-form"
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 scroll-mt-24"
+          >
             <div className="bg-[#F8F8F2] border border-[#064B36]/12 rounded-2xl p-6 sm:p-9">
               <h3 className="font-display text-2xl font-semibold text-[#064B36] mb-2">
                 Send Us a Property Enquiry
@@ -443,11 +457,16 @@ export function ContactSection({
               </p>
 
               {/* Verified Success Banner */}
-              {receipt ? (
-                <div
-                  role="status"
-                  className="mb-6 bg-white border border-[#075B40]/30 rounded-xl p-5 space-y-3"
-                >
+              <AnimatePresence>
+                {receipt ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    role="status"
+                    className="mb-6 bg-white border border-[#075B40]/30 rounded-xl p-5 space-y-3"
+                  >
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="w-5 h-5 text-[#075B40] shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
@@ -488,39 +507,46 @@ export function ContactSection({
                       Submit Another Enquiry
                     </button>
                   </div>
-                </div>
+                </motion.div>
               ) : null}
+              </AnimatePresence>
 
               {/* Honest Error Banner + WhatsApp Fallback */}
-              {submitError ? (
-                <div
-                  role="alert"
-                  className="mb-6 bg-red-50 border border-red-200 rounded-xl p-5 space-y-3"
-                >
-                  <div className="flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
-                    <div>
-                      <p className="text-sm font-semibold text-red-900">Unable to Submit Enquiry Online</p>
-                      <p className="text-xs sm:text-sm text-red-800 mt-1 leading-relaxed">{submitError}</p>
-                      <p className="text-xs text-red-800/90 mt-2">
-                        Use the button below to send your completed enquiry details directly to Havila Consultant via
-                        WhatsApp without losing what you wrote.
-                      </p>
+              <AnimatePresence>
+                {submitError ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    role="alert"
+                    className="mb-6 bg-red-50 border border-red-200 rounded-xl p-5 space-y-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-semibold text-red-900">Unable to Submit Enquiry Online</p>
+                        <p className="text-xs sm:text-sm text-red-800 mt-1 leading-relaxed">{submitError}</p>
+                        <p className="text-xs text-red-800/90 mt-2">
+                          Use the button below to send your completed enquiry details directly to Havila Consultant via
+                          WhatsApp without losing what you wrote.
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="pl-8">
-                    <a
-                      href={buildWhatsAppFallbackUrl(values)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#064B36] hover:bg-[#075B40] text-white text-xs font-bold tracking-wider uppercase transition-colors"
-                    >
-                      <MessageCircle className="w-4 h-4 text-[#F4B900]" aria-hidden="true" />
-                      <span>Send Enquiry via WhatsApp Fallback</span>
-                    </a>
-                  </div>
-                </div>
-              ) : null}
+                    <div className="pl-8">
+                      <a
+                        href={buildWhatsAppFallbackUrl(values)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#064B36] hover:bg-[#075B40] text-white text-xs font-bold tracking-wider uppercase transition-colors"
+                      >
+                        <MessageCircle className="w-4 h-4 text-[#F4B900]" aria-hidden="true" />
+                        <span>Send Enquiry via WhatsApp Fallback</span>
+                      </a>
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -708,7 +734,7 @@ export function ContactSection({
                 </div>
               </form>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

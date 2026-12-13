@@ -1,5 +1,6 @@
-import { useEffect, useState, type MouseEvent } from 'react';
 import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { HavilaLogo } from './HavilaLogo';
 
 export type PageRoute = '/' | '/amenities' | '/gallery' | '/contact';
@@ -71,7 +72,7 @@ export function Navbar({ currentRoute, onNavigate, onEnquireClick }: NavbarProps
           <HavilaLogo variant="dark" />
         </a>
 
-        {/* Zone 2: Concise Navigation Links */}
+        {/* Zone 2: Concise Navigation Links with Gliding Active Underline */}
         <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7">
           {NAV_ITEMS.map((item) => {
             const active = isItemActive(item.route, item.sectionId);
@@ -81,13 +82,19 @@ export function Navbar({ currentRoute, onNavigate, onEnquireClick }: NavbarProps
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.route, item.sectionId)}
                 aria-current={active ? 'page' : undefined}
-                className={`text-sm font-medium py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075B40] ${
-                  active
-                    ? 'text-[#064B36] font-semibold border-[#F4B900]'
-                    : 'text-[#202820] hover:text-[#075B40] border-transparent hover:border-[#F4B900]'
+                className={`relative text-sm font-medium py-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075B40] ${
+                  active ? 'text-[#064B36] font-semibold' : 'text-[#202820] hover:text-[#075B40]'
                 }`}
               >
                 {item.label}
+                {active ? (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-[#F4B900] rounded-full"
+                    aria-hidden="true"
+                  />
+                ) : null}
               </a>
             );
           })}
@@ -95,8 +102,11 @@ export function Navbar({ currentRoute, onNavigate, onEnquireClick }: NavbarProps
 
         {/* Zone 3: Primary Action + Mobile Toggle */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             onClick={() => {
               setMobileOpen(false);
               onEnquireClick();
@@ -104,7 +114,7 @@ export function Navbar({ currentRoute, onNavigate, onEnquireClick }: NavbarProps
             className="inline-flex items-center justify-center px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg bg-[#F4B900] hover:bg-[#DDA700] text-[#064B36] text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064B36]"
           >
             ENQUIRE NOW
-          </button>
+          </motion.button>
 
           <button
             type="button"
@@ -118,44 +128,50 @@ export function Navbar({ currentRoute, onNavigate, onEnquireClick }: NavbarProps
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileOpen ? (
-        <nav
-          aria-label="Mobile Navigation"
-          className="lg:hidden bg-white border-t border-[#064B36]/10 px-4 py-4 space-y-1 shadow-lg"
-        >
-          {NAV_ITEMS.map((item) => {
-            const active = isItemActive(item.route, item.sectionId);
-            return (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={(e) => handleNavClick(e, item.route, item.sectionId)}
-                aria-current={active ? 'page' : undefined}
-                className={`block px-3 py-3 rounded-lg text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-[#064B36]/8 text-[#064B36] font-semibold'
-                    : 'text-[#202820] hover:bg-[#F8F8F2] hover:text-[#075B40]'
-                }`}
+      {/* Animated Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen ? (
+          <motion.nav
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            aria-label="Mobile Navigation"
+            className="lg:hidden bg-white border-t border-[#064B36]/10 px-4 py-4 space-y-1 shadow-lg"
+          >
+            {NAV_ITEMS.map((item) => {
+              const active = isItemActive(item.route, item.sectionId);
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.route, item.sectionId)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`block px-3 py-3 rounded-lg text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-[#064B36]/8 text-[#064B36] font-semibold'
+                      : 'text-[#202820] hover:bg-[#F8F8F2] hover:text-[#075B40]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onEnquireClick();
+                }}
+                className="w-full py-3 px-4 rounded-lg bg-[#F4B900] hover:bg-[#DDA700] text-[#064B36] text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer"
               >
-                {item.label}
-              </a>
-            );
-          })}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onEnquireClick();
-              }}
-              className="w-full py-3 px-4 rounded-lg bg-[#F4B900] hover:bg-[#DDA700] text-[#064B36] text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer"
-            >
-              ENQUIRE NOW
-            </button>
-          </div>
-        </nav>
-      ) : null}
+                ENQUIRE NOW
+              </button>
+            </div>
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { AmenitiesSection } from './components/AmenitiesSection';
@@ -90,7 +91,7 @@ export default function App() {
             nameInput.focus({ preventScroll: true });
           }
         }
-      }, 80);
+      }, 120);
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -103,103 +104,131 @@ export default function App() {
   }, [navigateTo]);
 
   return (
-    <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-[#F8F8F2] text-[#202820]">
-        <Navbar
-          currentRoute={currentRoute}
-          onNavigate={navigateTo}
-          onEnquireClick={() => navigateTo('/contact', 'enquiry-form')}
-        />
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
+        <div className="min-h-screen flex flex-col bg-[#F8F8F2] text-[#202820]">
+          <Navbar
+            currentRoute={currentRoute}
+            onNavigate={navigateTo}
+            onEnquireClick={() => navigateTo('/contact', 'enquiry-form')}
+          />
 
-        <main className="flex-1">
-          {currentRoute === '/' ? (
-            <>
-              <HeroSection
-                onExploreClick={() => navigateTo('/', 'properties')}
-                onContactClick={() => navigateTo('/contact', 'enquiry-form')}
-              />
-              <AboutSection />
-              <FeaturedPropertySection
-                onEnquireProperty={handleEnquireGreenRealEstate}
-                onPreviewImage={(imageUrl, title) => setHomePreviewSlide({ imageUrl, title })}
-              />
-              <WhyChooseSection />
-              <PaymentSection onGetDetailsClick={handleEnquireGreenRealEstate} />
-            </>
-          ) : null}
+          <main className="flex-1">
+            <AnimatePresence mode="wait">
+              {currentRoute === '/' ? (
+                <motion.div
+                  key="page-home"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <HeroSection
+                    onExploreClick={() => navigateTo('/', 'properties')}
+                    onContactClick={() => navigateTo('/contact', 'enquiry-form')}
+                  />
+                  <AboutSection />
+                  <FeaturedPropertySection
+                    onEnquireProperty={handleEnquireGreenRealEstate}
+                    onPreviewImage={(imageUrl, title) => setHomePreviewSlide({ imageUrl, title })}
+                  />
+                  <WhyChooseSection />
+                  <PaymentSection onGetDetailsClick={handleEnquireGreenRealEstate} />
+                </motion.div>
+              ) : null}
 
-          {currentRoute === '/amenities' ? (
-            <>
-              <PageHeader
-                pageName="Amenities"
-                title="Estate Features & Amenities"
-                subtitle="Explore the security, essential infrastructure, and lifestyle conveniences thoughtfully integrated into Green Real Estate at Richard City, Kwande, Benue State."
-                onGoHome={() => navigateTo('/')}
-              />
-              <AmenitiesSection
-                onExploreProperty={() => navigateTo('/', 'properties')}
-                onEnquireClick={handleEnquireGreenRealEstate}
-              />
-            </>
-          ) : null}
+              {currentRoute === '/amenities' ? (
+                <motion.div
+                  key="page-amenities"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <PageHeader
+                    pageName="Amenities"
+                    title="Estate Features & Amenities"
+                    subtitle="Explore the security, essential infrastructure, and lifestyle conveniences thoughtfully integrated into Green Real Estate at Richard City, Kwande, Benue State."
+                    onGoHome={() => navigateTo('/')}
+                  />
+                  <AmenitiesSection
+                    onExploreProperty={() => navigateTo('/', 'properties')}
+                    onEnquireClick={handleEnquireGreenRealEstate}
+                  />
+                </motion.div>
+              ) : null}
 
-          {currentRoute === '/gallery' ? (
-            <>
-              <PageHeader
-                pageName="Gallery"
-                title="Property Visual Gallery"
-                subtitle="Inspect exterior elevations, estate surroundings, and illustrative interior concepts designed for Green Real Estate's 5-bedroom duplex residences."
-                onGoHome={() => navigateTo('/')}
-              />
-              <GallerySection onEnquireClick={handleEnquireGreenRealEstate} />
-            </>
-          ) : null}
+              {currentRoute === '/gallery' ? (
+                <motion.div
+                  key="page-gallery"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <PageHeader
+                    pageName="Gallery"
+                    title="Property Visual Gallery"
+                    subtitle="Inspect exterior elevations, estate surroundings, and illustrative interior concepts designed for Green Real Estate's 5-bedroom duplex residences."
+                    onGoHome={() => navigateTo('/')}
+                  />
+                  <GallerySection onEnquireClick={handleEnquireGreenRealEstate} />
+                </motion.div>
+              ) : null}
 
-          {currentRoute === '/contact' ? (
-            <>
-              <PageHeader
-                pageName="Contact"
-                title="Connect With Havila Consultant"
-                subtitle="Reach our advisory team by enquiry form, phone, or WhatsApp for details on Green Real Estate and investment opportunities."
-                onGoHome={() => navigateTo('/')}
-              />
-              <ContactSection
-                selectedProperty={selectedProperty}
-                onPropertyChange={setSelectedProperty}
-                preFilledSubject={preFilledSubject}
-              />
-            </>
-          ) : null}
-        </main>
+              {currentRoute === '/contact' ? (
+                <motion.div
+                  key="page-contact"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <PageHeader
+                    pageName="Contact"
+                    title="Connect With Havila Consultant"
+                    subtitle="Reach our advisory team by enquiry form, phone, or WhatsApp for details on Green Real Estate and investment opportunities."
+                    onGoHome={() => navigateTo('/')}
+                  />
+                  <ContactSection
+                    selectedProperty={selectedProperty}
+                    onPropertyChange={setSelectedProperty}
+                    preFilledSubject={preFilledSubject}
+                  />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </main>
 
-        <Footer
-          onNavigate={navigateTo}
-          onOpenOwnerPortal={() => setOwnerPortalOpen(true)}
-        />
-        <FloatingWhatsApp />
+          <Footer
+            onNavigate={navigateTo}
+            onOpenOwnerPortal={() => setOwnerPortalOpen(true)}
+          />
+          <FloatingWhatsApp />
 
-        <LightboxModal
-          slides={
-            homePreviewSlide
-              ? [
-                  {
-                    imageUrl: homePreviewSlide.imageUrl,
-                    title: homePreviewSlide.title,
-                    note: 'Green Real Estate architectural showcase',
-                  },
-                ]
-              : []
-          }
-          activeIndex={homePreviewSlide ? 0 : null}
-          onClose={() => setHomePreviewSlide(null)}
-          onChangeIndex={() => undefined}
-        />
+          <LightboxModal
+            slides={
+              homePreviewSlide
+                ? [
+                    {
+                      imageUrl: homePreviewSlide.imageUrl,
+                      title: homePreviewSlide.title,
+                      note: 'Green Real Estate architectural showcase',
+                    },
+                  ]
+                : []
+            }
+            activeIndex={homePreviewSlide ? 0 : null}
+            onClose={() => setHomePreviewSlide(null)}
+            onChangeIndex={() => undefined}
+          />
 
-        <OwnerEnquiryModal
-          isOpen={ownerPortalOpen}
-          onClose={() => setOwnerPortalOpen(false)}
-        />
-      </div>
-    </ErrorBoundary>
+          <OwnerEnquiryModal
+            isOpen={ownerPortalOpen}
+            onClose={() => setOwnerPortalOpen(false)}
+          />
+        </div>
+      </ErrorBoundary>
+    </MotionConfig>
   );
 }
