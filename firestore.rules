@@ -1,0 +1,127 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'godwhiteai@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidPropertyEnquiry(data) {
+      return data.keys().hasAll([
+          'fullName',
+          'phoneNumber',
+          'propertyOfInterest',
+          'subject',
+          'message',
+          'submissionDate',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName',
+          'phoneNumber',
+          'emailAddress',
+          'propertyOfInterest',
+          'subject',
+          'message',
+          'submissionDate',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 120
+        && data.phoneNumber is string
+        && data.phoneNumber.size() >= 7
+        && data.phoneNumber.size() <= 30
+        && data.phoneNumber.matches('^[0-9+\\-\\s()]{7,30}$')
+        && (!('emailAddress' in data) || (
+          data.emailAddress is string
+          && data.emailAddress.size() <= 160
+          && (data.emailAddress.size() == 0 || data.emailAddress.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'))
+        ))
+        && data.propertyOfInterest is string
+        && data.propertyOfInterest.size() <= 100
+        && data.propertyOfInterest in [
+          'Green Real Estate – 5 Bedroom Fully Furnished Duplex + BQ',
+          'General Property Enquiry',
+          'Other Enquiries'
+        ]
+        && data.subject is string
+        && data.subject.size() >= 2
+        && data.subject.size() <= 150
+        && data.message is string
+        && data.message.size() >= 5
+        && data.message.size() <= 2000
+        && data.submissionDate is string
+        && data.submissionDate.size() == 10
+        && data.submissionDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.status is string
+        && data.status.size() <= 20
+        && data.status in ['new', 'reviewed', 'contacted', 'archived']
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    match /property_enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Prospective buyers may submit an enquiry with strict schema, initial status, and server timestamp
+      allow create: if isValidId(enquiryId)
+        && isValidPropertyEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+
+      // Only verified admins can update review status and updatedAt
+      allow update: if isValidId(enquiryId)
+        && isAdmin()
+        && isValidPropertyEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().fullName == existing().fullName
+        && incoming().phoneNumber == existing().phoneNumber
+        && incoming().propertyOfInterest == existing().propertyOfInterest
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().submissionDate == existing().submissionDate
+        && (!('emailAddress' in existing()) ? !('emailAddress' in incoming()) : ('emailAddress' in incoming() && incoming().emailAddress == existing().emailAddress))
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list, create, update, delete: if false;
+    }
+  }
+}

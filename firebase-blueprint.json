@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "PropertyEnquiry": {
+      "title": "PropertyEnquiry",
+      "description": "A property or general enquiry submitted by a prospective buyer on the Havila Consultant website.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the prospective buyer.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Contact phone number of the enquirer.",
+          "minLength": 7,
+          "maxLength": 30,
+          "pattern": "^[0-9+\\-\\s()]{7,30}$"
+        },
+        "emailAddress": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional email address of the enquirer.",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "propertyOfInterest": {
+          "type": "string",
+          "description": "Selected property or enquiry category.",
+          "enum": [
+            "Green Real Estate – 5 Bedroom Fully Furnished Duplex + BQ",
+            "General Property Enquiry",
+            "Other Enquiries"
+          ],
+          "maxLength": 100
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject line of the enquiry.",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "message": {
+          "type": "string",
+          "description": "Detailed enquiry message from the visitor.",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "ISO calendar date (YYYY-MM-DD) of the submission.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Review workflow status of the enquiry.",
+          "enum": ["new", "reviewed", "contacted", "archived"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was last updated by an admin."
+        }
+      },
+      "required": [
+        "fullName",
+        "phoneNumber",
+        "propertyOfInterest",
+        "subject",
+        "message",
+        "submissionDate",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized company owner or reviewer allowed to read and manage property enquiries.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"],
+          "maxLength": 20
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/property_enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/PropertyEnquiry" },
+      "description": "Publicly submittable, admin-readable collection of property and investment enquiries."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Restricted lookup collection for authorized Havila Consultant administrators."
+    }
+  }
+}
